@@ -1,90 +1,116 @@
-"""Evaluate clean C-MAPSS RUL checkpoints with RMSE and NASA S-score.
+#!/usr/bin/env python3
+"""Compute clean C-MAPSS RMSE and NASA asymmetric S-score.
 
-Place this file at the cmapss_fault_injection repository root, then run:
-    python baseline_s_score.py
-    python baseline_s_score.py --checkpoint models/rul_rnn2.pt
-
-Loads only a trusted local checkpoint. Does not train or modify the model/data.
-Uses capped labels (0..125 cycles) to match the repository's test_model.py.
-Reference: Saxena et al., Damage Propagation Modeling for Aircraft Engine
-Prognostics (2008), asymmetric scoring function.
+Place this file in cmapss_fault_injection/cmapss_rnn/.
+Compatible with Python 3.6 syntax and legacy PyTorch/NumPy.
+Only load trusted checkpoints: torch.load may deserialize Python objects.
 """
 import argparse
-import csv
-import math
+import importlib
+import inspect
+import sys
 from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+SUBSETS = ("FD001", "FD002", "FD003", "FD004")
 
 
-def nasa_s_score(predicted, actual):
-    """Return sum of asymmetric penalties; errors are predicted - actual."""
-    predicted = np.asarray(predicted, dtype=np.float64).reshape(-1)
-    actual = np.asarray(actual, dtype=np.float64).reshape(-1)
-    if predicted.shape != actual.shape or actual.size == 0:
-        raise ValueError('Predictions and labels must have the same nonzero size')
-    if not np.isfinite(predicted).all() or not np.isfinite(actual).all():
-        raise ValueError('Predictions and labels must be finite')
-    d = predicted - actual
-    exponent = np.where(d < 0, -d / 13.0, d / 10.0)
-    with np.errstate(over='raise', invalid='raise'):
-        return float(np.expm1(exponent).sum())
+def load_checkpoint(path):
+    import torch
+
+    # NumPy 2.x checkpoints can refer to numpy._core, which was
+    # named numpy.core in NumPy 1.x. Register process-local aliases.
+    if np.__version__.split(".")[0] == "1":
+        for suffix in ("", ".multiarray", ".numeric", "._multiarray_umath",
+                       "._dtype", "._dtype_ctypes"):
+            try:
+                module = importlib.import_module("numpy.core" + suffix)
+            except ImportError:
+                continue
+            sys.modules.setdefault("numpy._core" + suffix, module)
+
+    kwargs = {"map_location": "cpu"}
+    # Older torch.load versions forward unknown keywords to pickle.
+    if "weights_only" in inspect.signature(torch.load).parameters:
+        kwargs["weights_only"] = False
+
+    return torch.load(str(path), **kwargs)
+
+
+def s_score(predicted, actual):
+    """NASA PHM score: overestimation is penalized more heavily."""
+    pred = np.asarray(predicted, dtype=np.float64).reshape(-1)
+    true = np.asarray(actual, dtype=np.float64).reshape(-1)
+    if pred.shape != true.shape or not pred.size:
+        raise ValueError("Predictions and targets must have the same nonzero length")
+    if not np.isfinite(pred).all() or not np.isfinite(true).all():
+        raise ValueError("Non-finite prediction or target")
+    error = pred - true
+    exponent = np.where(error < 0, -error / 13.0, error / 10.0)
+    return float(np.expm1(exponent).sum())
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--checkpoint', type=Path,
-                        default=ROOT / 'models' / 'rul_rnn1.pt')
-    parser.add_argument('--data-dir', type=Path, default=ROOT / 'cmapss_data')
-    parser.add_argument('--output', type=Path, default=ROOT / 'baseline_metrics.csv')
+    parser.add_argument("--checkpoint", "--ckpt", type=Path,
+                        default=ROOT / "models" / "rul_rnn1.pt")
+    parser.add_argument("--data-dir", type=Path, default=ROOT / "cmapss_data")
+    parser.add_argument("--subset", choices=SUBSETS + ("all",), default="all")
     args = parser.parse_args()
 
-    import torch
+    if not args.checkpoint.is_file():
+        parser.error("Checkpoint not found: {}".format(args.checkpoint))
+
     from cmapss_rnn.RNN import RNN
     from cmapss_rnn.parse_data import process_cmapss_data
     from cmapss_rnn.evaluate import evaluate, MAX_RUL
 
-    # checkpoints contain NumPy arrays and model weights; only load your own files.
-    checkpoint = torch.load(args.checkpoint, map_location='cpu', weights_only=False)
-    hp = checkpoint['hyperparameters']
-    mean = np.asarray(checkpoint['mean'])
-    std = np.asarray(checkpoint['std'])
-    if mean.shape != (21,) or std.shape != (21,) or not np.isfinite(mean).all() or not np.isfinite(std).all() or np.any(std <= 0):
-        raise ValueError('Invalid checkpoint normalization statistics')
-    rnn = RNN(input_size=21, output_size=1, hidden_dim=hp['hidden_dim'], n_layers=hp['n_layers'])
-    rnn.load_state_dict(checkpoint['model'], strict=True)
-    rnn.eval()
-    rows = []
-    all_pred, all_actual = [], []
-    for fd in ('FD001', 'FD002', 'FD003', 'FD004'):
-        x, y = process_cmapss_data(test_file=args.data_dir / f'test_{fd}.txt',
-                                   rul_file=args.data_dir / f'RUL_{fd}.txt',
-                                   seq_len=hp['seq_len'], is_train=False)
-        x = (x - mean) / std
+    ckpt = load_checkpoint(args.checkpoint)
+    hp = ckpt["hyperparameters"]
+    model = RNN(input_size=21, output_size=1,
+                hidden_dim=hp["hidden_dim"], n_layers=hp["n_layers"])
+    model.load_state_dict(ckpt["model"], strict=True)
+    model.eval()
+
+    subsets = SUBSETS if args.subset == "all" else (args.subset,)
+    scores = []
+    print("Checkpoint: {}".format(args.checkpoint.resolve()))
+    print("RUL target cap: {} cycles".format(MAX_RUL))
+    print("{:<8} {:>8} {:>12} {:>16}".format("Subset", "Samples", "RMSE", "S-score"))
+    print("-" * 48)
+
+    for subset in subsets:
+        test = args.data_dir / ("test_" + subset + ".txt")
+        rul = args.data_dir / ("RUL_" + subset + ".txt")
+        for path in (test, rul):
+            if not path.is_file():
+                parser.error("Dataset file not found: {}".format(path))
+
+        x, y = process_cmapss_data(
+            test_file=str(test), rul_file=str(rul),
+            is_train=False, seq_len=hp["seq_len"])
+
+        # Match the repository's baseline evaluation.
+        x = (x - ckpt["mean"]) / ckpt["std"]
         y = np.clip(y, 0, MAX_RUL).reshape(-1)
-        rmse, pred = evaluate(rnn, x, y)
-        pred = np.asarray(pred, dtype=np.float64).reshape(-1)
-        score = nasa_s_score(pred, y)
-        rows.append(dict(dataset=fd, n_engines=len(y), rmse=float(rmse), s_score=score, mean_s_score=score/len(y), rul_cap=MAX_RUL))
-        all_pred.append(pred)
-        all_actual.append(y)
-        print(f'{fd}: n={len(y)}, RMSE={rmse:.4f}, S-score={score:.4f}, mean S-score={score/len(y):.4f}')
+        if x.ndim != 3 or x.shape[-1] != 21 or len(x) != len(y):
+            raise ValueError("Unexpected test shapes: {} / {}".format(x.shape, y.shape))
+        if not np.isfinite(x).all() or not np.isfinite(y).all():
+            raise ValueError("Non-finite test data after normalization")
 
-    pred, y = np.concatenate(all_pred), np.concatenate(all_actual)
-    total_score = nasa_s_score(pred, y)
-    pooled_rmse = math.sqrt(float(np.mean((pred-y)**2)))
-    print(f'Mean subset RMSE (repository convention): {np.mean([r["rmse"] for r in rows]):.4f}')
-    print(f'Pooled RMSE: {pooled_rmse:.4f}; total S-score: {total_score:.4f}; mean S-score: {total_score/len(y):.4f}')
-    rows.append(dict(dataset='POOLED', n_engines=len(y), rmse=pooled_rmse, s_score=total_score, mean_s_score=total_score/len(y), rul_cap=MAX_RUL))
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    with args.output.open('w', newline='', encoding='utf-8') as f:
-        writer = csv.DictWriter(f, fieldnames=['dataset','n_engines','rmse','s_score','mean_s_score','rul_cap'])
-        writer.writeheader()
-        writer.writerows(rows)
-    print(f'Saved {args.output}')
+        rmse, pred = evaluate(model, x, y)
+        # evaluate() already scales predictions back into cycles.
+        score = s_score(pred, y)
+        scores.append(score)
+        print("{:<8} {:>8d} {:>12.4f} {:>16.4f}".format(
+            subset, len(y), float(rmse), score))
+
+    if len(scores) > 1:
+        print("Total S-score (all evaluated samples): {:.4f}".format(sum(scores)))
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

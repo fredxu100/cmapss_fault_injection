@@ -1,0 +1,8 @@
+RUL target cap: 125 cycles
+Subset    Samples         RMSE          S-score
+------------------------------------------------
+FD001         100      15.1537         375.1902
+FD002         259      16.0132        1119.9200
+FD003         100      16.5256         792.8241
+FD004         248      19.4066        3566.9478
+Total S-score (all evaluated samples): 5854.8821
