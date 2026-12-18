@@ -1,0 +1,6 @@
+===== rul_rnn1.pt =====
+Average RMSE: 16.7748
+FD001: RMSE = 15.1537
+FD002: RMSE = 16.0132
+FD003: RMSE = 16.5256
+FD004: RMSE = 19.4066
