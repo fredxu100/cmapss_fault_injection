@@ -1,15 +1,8 @@
 python3 -m venv .venv
 source .venv/bin/activate
 
-OPENING BLOCKS: In a new fc_shell inside synopsys-tsmc65
-- open_lib aftx08v2
-- list_blocks
-- open_block <block name from above>
-- current_block is 
+git clone url
 
-git clone https://github.itap.purdue.edu/SoCETOrganization/synopsys-tsmc65.git
-- xu2127, password
-
-git checkout clock_tree_master (switches to clock tree branch)
+git checkout _branch__
 git fetch
 git pull

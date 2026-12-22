@@ -14,7 +14,7 @@ dist/
 *.egg-info/
 
 # Generated FGSM results
-fgsm_attack/outputs/
+# fgsm_attack/outputs/
 
 # Training logs
 *.log
