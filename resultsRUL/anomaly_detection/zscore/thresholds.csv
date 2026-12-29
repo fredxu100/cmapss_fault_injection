@@ -1,0 +1,22 @@
+calibration,sensor,mean,std,z_limit,constant
+/home/shay/a/xu2127/Documents/GitHub/cmapss_fault_injection/resultsRUL/RNN (exploratory calibration),s1,518.6700000000001,1.1368683772161603e-13,3.0,True
+/home/shay/a/xu2127/Documents/GitHub/cmapss_fault_injection/resultsRUL/RNN (exploratory calibration),s2,642.5946379870129,0.4110019418680693,3.0,False
+/home/shay/a/xu2127/Documents/GitHub/cmapss_fault_injection/resultsRUL/RNN (exploratory calibration),s3,1589.4465389610389,5.073146242120029,3.0,False
+/home/shay/a/xu2127/Documents/GitHub/cmapss_fault_injection/resultsRUL/RNN (exploratory calibration),s4,1407.1536737012984,6.866447428356696,3.0,False
+/home/shay/a/xu2127/Documents/GitHub/cmapss_fault_injection/resultsRUL/RNN (exploratory calibration),s5,14.620000000000003,3.552713678800501e-15,3.0,True
+/home/shay/a/xu2127/Documents/GitHub/cmapss_fault_injection/resultsRUL/RNN (exploratory calibration),s6,21.609836038961042,0.0012699319538119216,3.0,False
+/home/shay/a/xu2127/Documents/GitHub/cmapss_fault_injection/resultsRUL/RNN (exploratory calibration),s7,553.5247467532467,0.7045917124978314,3.0,False
+/home/shay/a/xu2127/Documents/GitHub/cmapss_fault_injection/resultsRUL/RNN (exploratory calibration),s8,2388.0876915584413,0.0588015785759402,3.0,False
+/home/shay/a/xu2127/Documents/GitHub/cmapss_fault_injection/resultsRUL/RNN (exploratory calibration),s9,9060.613431818181,13.856497998919236,3.0,False
+/home/shay/a/xu2127/Documents/GitHub/cmapss_fault_injection/resultsRUL/RNN (exploratory calibration),s10,1.3000000000000003,2.220446049250313e-16,3.0,True
+/home/shay/a/xu2127/Documents/GitHub/cmapss_fault_injection/resultsRUL/RNN (exploratory calibration),s11,47.49010551948053,0.2014140883094709,3.0,False
+/home/shay/a/xu2127/Documents/GitHub/cmapss_fault_injection/resultsRUL/RNN (exploratory calibration),s12,521.5454042207791,0.5760383331696651,3.0,False
+/home/shay/a/xu2127/Documents/GitHub/cmapss_fault_injection/resultsRUL/RNN (exploratory calibration),s13,2388.0873993506493,0.05818261890317772,3.0,False
+/home/shay/a/xu2127/Documents/GitHub/cmapss_fault_injection/resultsRUL/RNN (exploratory calibration),s14,8140.218566558441,12.194590930469088,3.0,False
+/home/shay/a/xu2127/Documents/GitHub/cmapss_fault_injection/resultsRUL/RNN (exploratory calibration),s15,8.435084561688312,0.029675073938945938,3.0,False
+/home/shay/a/xu2127/Documents/GitHub/cmapss_fault_injection/resultsRUL/RNN (exploratory calibration),s16,0.030000000000000013,1.3877787807814457e-17,3.0,True
+/home/shay/a/xu2127/Documents/GitHub/cmapss_fault_injection/resultsRUL/RNN (exploratory calibration),s17,392.9306818181818,1.2693566946453034,3.0,False
+/home/shay/a/xu2127/Documents/GitHub/cmapss_fault_injection/resultsRUL/RNN (exploratory calibration),s18,2388.0,0.0,3.0,True
+/home/shay/a/xu2127/Documents/GitHub/cmapss_fault_injection/resultsRUL/RNN (exploratory calibration),s19,100.0,0.0,3.0,True
+/home/shay/a/xu2127/Documents/GitHub/cmapss_fault_injection/resultsRUL/RNN (exploratory calibration),s20,38.847350649350645,0.14401555798293733,3.0,False
+/home/shay/a/xu2127/Documents/GitHub/cmapss_fault_injection/resultsRUL/RNN (exploratory calibration),s21,23.308955340909087,0.08579775383064396,3.0,False

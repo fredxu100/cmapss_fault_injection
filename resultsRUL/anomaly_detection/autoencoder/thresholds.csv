@@ -1,0 +1,2 @@
+calibration,threshold,quantile,epochs,hidden,window,fit_engines,calibration_engines,training_samples,seed
+/home/shay/a/xu2127/Documents/GitHub/cmapss_fault_injection/resultsRUL/RNN (exploratory calibration),0.29019130802616144,0.99,20,8,10,57,20,4560,42
