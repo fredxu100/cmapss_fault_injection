@@ -18,9 +18,9 @@ import torch.nn.functional as F
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from cmapss_rnn.RNN import RNN
-from cmapss_rnn.parse_data import process_cmapss_data
-from cmapss_rnn.evaluate import evaluate, MAX_RUL
+from sources.cmapss_rnn.RNN import RNN
+from sources.cmapss_rnn.parse_data import process_cmapss_data
+from sources.cmapss_rnn.evaluate import evaluate, MAX_RUL
 
 EXPECTED = {
     "FD001": 15.1537,

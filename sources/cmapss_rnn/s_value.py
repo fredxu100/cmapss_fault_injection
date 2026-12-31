@@ -64,9 +64,9 @@ def main():
     if not args.checkpoint.is_file():
         parser.error("Checkpoint not found: {}".format(args.checkpoint))
 
-    from cmapss_rnn.RNN import RNN
-    from cmapss_rnn.parse_data import process_cmapss_data
-    from cmapss_rnn.evaluate import evaluate, MAX_RUL
+    from sources.cmapss_rnn.RNN import RNN
+    from sources.cmapss_rnn.parse_data import process_cmapss_data
+    from sources.cmapss_rnn.evaluate import evaluate, MAX_RUL
 
     ckpt = load_checkpoint(args.checkpoint)
     hp = ckpt["hyperparameters"]

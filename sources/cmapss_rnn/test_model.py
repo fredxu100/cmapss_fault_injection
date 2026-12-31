@@ -2,9 +2,9 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from cmapss_rnn.parse_data import process_cmapss_data
-from cmapss_rnn.RNN import RNN
-from cmapss_rnn.evaluate import evaluate
+from sources.cmapss_rnn.parse_data import process_cmapss_data
+from sources.cmapss_rnn.RNN import RNN
+from sources.cmapss_rnn.evaluate import evaluate
 
 MAX_RUL = 125
 CURRENT_DIR = Path(__file__).resolve().parent
